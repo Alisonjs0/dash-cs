@@ -8,34 +8,34 @@ export default function DashboardStats({ stats }) {
 
     const cards = [
         {
-            title: "Volume Total",
+            title: "Total Auditorias",
             value: total,
-            sub: "Calls processadas",
+            sub: "Reuniões analisadas",
             icon: Video,
-            color: "text-blue-400",
-            bg: "bg-blue-500/10",
-            border: "border-blue-500/20",
-            trend: "+12%",
+            color: "text-primary",
+            bg: "bg-primary/10",
+            border: "border-primary/20",
+            trend: "Ativo",
         },
         {
-            title: "Fechamentos",
+            title: "Nível Excelente",
             value: closedCount,
-            sub: `${conversionRate}% de conversão`,
+            sub: `${conversionRate}% do total`,
             icon: CalendarCheck,
-            color: "text-emerald-400",
-            bg: "bg-emerald-500/10",
-            border: "border-emerald-500/20",
-            trend: "+5%",
+            color: "text-primary",
+            bg: "bg-primary/10",
+            border: "border-primary/20",
+            trend: "Qualidade",
         },
         {
             title: "Score Médio",
             value: avgScore,
-            sub: "Qualidade das calls",
+            sub: "Desempenho geral CS",
             icon: Zap,
-            color: "text-amber-400",
-            bg: "bg-amber-500/10",
-            border: "border-amber-500/20",
-            trend: "Meta: 7.0",
+            color: "text-[#B78B3F]",
+            bg: "bg-[#F2D5A4]/20",
+            border: "border-[#F2D5A4]/40",
+            trend: "Meta: 85%",
         },
     ];
 
@@ -44,31 +44,23 @@ export default function DashboardStats({ stats }) {
             {cards.map((card, idx) => (
                 <div
                     key={idx}
-                    className="glass-card p-6 rounded-[2rem] flex flex-col justify-between relative overflow-hidden group hover:scale-[1.02] transition-all duration-300 cursor-default"
+                    className="bg-card p-8 rounded-[2.5rem] flex flex-col justify-between relative overflow-hidden group hover:shadow-xl transition-all duration-300 cursor-default border border-border"
                 >
-                    {/* Background Glow */}
-                    <div className={clsx(
-                        "absolute -top-12 -right-12 w-32 h-32 blur-[60px] opacity-30 transition-opacity group-hover:opacity-50",
-                        card.bg
-                    )} />
-
                     <div className="flex justify-between items-start z-10">
-                        <div className={clsx("p-3.5 rounded-2xl border transition-colors", card.bg, card.border)}>
+                        <div className={clsx("p-4 rounded-2xl border transition-all group-hover:scale-110", card.bg, card.border)}>
                             <card.icon className={clsx("w-6 h-6", card.color)} />
                         </div>
-                        <div className="flex items-center gap-1.5 px-2 py-1 bg-white/5 border border-white/5 rounded-full text-[10px] font-bold text-slate-400">
-                            {card.trend.startsWith("+") && <ArrowUpRight size={10} className="text-emerald-400" />}
+                        <div className="flex items-center gap-1.5 px-3 py-1 bg-slate-50 border border-border rounded-full text-[10px] font-black text-slate-400 uppercase tracking-widest shadow-sm">
                             {card.trend}
                         </div>
                     </div>
 
-                    <div className="mt-6 z-10">
-                        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest leading-none mb-2">{card.title}</h3>
+                    <div className="mt-8 z-10">
+                        <h3 className="text-[11px] font-black text-muted-foreground uppercase tracking-[0.2em] leading-none mb-3">{card.title}</h3>
                         <div className="flex items-center gap-2">
-                             <p className="text-4xl font-extrabold text-white tracking-tight leading-none group-hover:text-glow transition-all">{card.value}</p>
-                             <div className="h-px w-8 bg-white/10 mt-2" />
+                             <p className="text-4xl font-black text-foreground tracking-tighter leading-none">{card.value}</p>
                         </div>
-                        <p className="text-xs text-slate-400 mt-3 font-medium">{card.sub}</p>
+                        <p className="text-[11px] text-slate-400 mt-4 font-black uppercase tracking-tight">{card.sub}</p>
                     </div>
                 </div>
             ))}

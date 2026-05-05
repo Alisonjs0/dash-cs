@@ -1,15 +1,15 @@
 "use client";
 
 import DashboardContent from "@/components/DashboardContent";
-import { 
-  AlertTriangle, 
-  Activity, 
-  User, 
-  Calendar, 
-  Gauge, 
-  TrendingDown, 
-  Lightbulb, 
-  Award, 
+import {
+  AlertTriangle,
+  Activity,
+  User,
+  Calendar,
+  Gauge,
+  TrendingDown,
+  Lightbulb,
+  Award,
   Target,
   ChevronDown,
   Copy,
@@ -131,16 +131,16 @@ function SyncProgressModal({ open, onClose, isComplete, error }) {
             )}
           </div>
         </div>
-        
+
         <div className="space-y-2">
           <h2 className="text-xl font-bold text-white">
             {error ? "Erro na Sincronização" : isComplete ? "Sucesso!" : "Sincronizando Dados"}
           </h2>
           <p className="text-sm text-white/60 leading-relaxed">
-            {error 
-              ? "Ocorreu um problema ao enviar os dados para o N8N. Tente novamente." 
-              : isComplete 
-                ? "Os dados foram enviados com sucesso para a automação." 
+            {error
+              ? "Ocorreu um problema ao enviar os dados para o N8N. Tente novamente."
+              : isComplete
+                ? "Os dados foram enviados com sucesso para a automação."
                 : "Estamos processando as informações e disparando o gatilho para o N8N."}
           </p>
         </div>
@@ -167,8 +167,8 @@ function SyncProgressModal({ open, onClose, isComplete, error }) {
           onClick={onClose}
           className={clsx(
             "w-full py-3 rounded-xl text-xs font-bold transition-all",
-            isComplete 
-              ? "bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20" 
+            isComplete
+              ? "bg-emerald-500 text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20"
               : "bg-white/5 border border-white/10 text-white/40 hover:bg-white/10 hover:text-white"
           )}
         >
@@ -314,7 +314,7 @@ function FunnelVisualization({ funnelTotal, funnelCTA, funnelConversao }) {
   const svgHeight = 350; // Increased from 320
   const paddingRight = 200; // More space for labels
   const funnelBaseWidth = svgWidth - paddingRight;
-  
+
   // Heights - Equally distributed
   const h1 = 100;
   const h2 = 100;
@@ -323,19 +323,19 @@ function FunnelVisualization({ funnelTotal, funnelCTA, funnelConversao }) {
   // Strict Proportional Widths
   const wTop1 = funnelBaseWidth;
   const wBottom1 = (cta / 100) * funnelBaseWidth;
-  
+
   const wTop2 = wBottom1;
   const wBottom2 = (conv / 100) * funnelBaseWidth;
-  
+
   const wTop3 = wBottom2;
   const wBottom3 = wTop3 * 0.85;
 
   // Coordinates - Centered in the left area
-  const centerX = funnelBaseWidth / 2 + 20; 
-  
-  const p1 = `M ${centerX - wTop1/2} 0 L ${centerX + wTop1/2} 0 L ${centerX + wBottom1/2} ${h1} L ${centerX - wBottom1/2} ${h1} Z`;
-  const p2 = `M ${centerX - wTop2/2} ${h1 + 4} L ${centerX + wTop2/2} ${h1 + 4} L ${centerX + wBottom2/2} ${h1 + h2} L ${centerX - wBottom2/2} ${h1 + h2} Z`;
-  const p3 = `M ${centerX - wTop3/2} ${h1 + h2 + 4} L ${centerX + wTop3/2} ${h1 + h2 + 4} L ${centerX + wBottom3/2} ${h1 + h2 + h3} L ${centerX - wBottom3/2} ${h1 + h2 + h3} Z`;
+  const centerX = funnelBaseWidth / 2 + 20;
+
+  const p1 = `M ${centerX - wTop1 / 2} 0 L ${centerX + wTop1 / 2} 0 L ${centerX + wBottom1 / 2} ${h1} L ${centerX - wBottom1 / 2} ${h1} Z`;
+  const p2 = `M ${centerX - wTop2 / 2} ${h1 + 4} L ${centerX + wTop2 / 2} ${h1 + 4} L ${centerX + wBottom2 / 2} ${h1 + h2} L ${centerX - wBottom2 / 2} ${h1 + h2} Z`;
+  const p3 = `M ${centerX - wTop3 / 2} ${h1 + h2 + 4} L ${centerX + wTop3 / 2} ${h1 + h2 + 4} L ${centerX + wBottom3 / 2} ${h1 + h2 + h3} L ${centerX - wBottom3 / 2} ${h1 + h2 + h3} Z`;
 
   return (
     <div className="w-full space-y-6">
@@ -362,18 +362,18 @@ function FunnelVisualization({ funnelTotal, funnelCTA, funnelConversao }) {
           <path d={p3} fill="url(#grad-emerald)" stroke="#34d399" strokeOpacity="0.5" className="transition-all duration-500 hover:brightness-125 cursor-default" />
 
           {/* Value Labels (Inside) */}
-          <text x={centerX} y={h1/2} textAnchor="middle" dy=".3em" fill="white" className="text-3xl font-black italic select-none pointer-events-none">{total.toFixed(0)}%</text>
-          <text x={centerX} y={h1 + h2/2} textAnchor="middle" dy=".3em" fill="white" className="text-2xl font-black italic select-none pointer-events-none">{cta.toFixed(0)}%</text>
-          <text x={centerX} y={h1 + h2 + h3/2} textAnchor="middle" dy=".3em" fill="white" className="text-xl font-black italic select-none pointer-events-none">{conv.toFixed(1)}%</text>
+          <text x={centerX} y={h1 / 2} textAnchor="middle" dy=".3em" fill="white" className="text-3xl font-black italic select-none pointer-events-none">{total.toFixed(0)}%</text>
+          <text x={centerX} y={h1 + h2 / 2} textAnchor="middle" dy=".3em" fill="white" className="text-2xl font-black italic select-none pointer-events-none">{cta.toFixed(0)}%</text>
+          <text x={centerX} y={h1 + h2 + h3 / 2} textAnchor="middle" dy=".3em" fill="white" className="text-xl font-black italic select-none pointer-events-none">{conv.toFixed(1)}%</text>
 
           {/* Labels (Outside Right) */}
-          <g transform={`translate(${centerX + wTop1/2 + 25}, ${h1/2})`}>
+          <g transform={`translate(${centerX + wTop1 / 2 + 25}, ${h1 / 2})`}>
             <text fill="#60a5fa" className="text-xs font-black uppercase tracking-widest">Oportunidades (100%)</text>
           </g>
-          <g transform={`translate(${centerX + wTop1/2 + 25}, ${h1 + h2/2})`}>
+          <g transform={`translate(${centerX + wTop1 / 2 + 25}, ${h1 + h2 / 2})`}>
             <text fill="#fbbf24" className="text-xs font-black uppercase tracking-widest">Oferta / CTA ({cta.toFixed(0)}%)</text>
           </g>
-          <g transform={`translate(${centerX + wTop1/2 + 25}, ${h1 + h2 + h3/2})`}>
+          <g transform={`translate(${centerX + wTop1 / 2 + 25}, ${h1 + h2 + h3 / 2})`}>
             <text fill="#34d399" className="text-xs font-black uppercase tracking-widest">Fechamento ({conv.toFixed(1)}%)</text>
           </g>
         </svg>
@@ -427,7 +427,7 @@ function CloserCard({ closer, expanded, onToggle, filteredIn }) {
           <div className={clsx("w-10 h-10 rounded-lg flex items-center justify-center text-xs font-bold", colors.bg, colors.border, "border")}>
             <span className={colors.text}>{closer.nome?.charAt(0).toUpperCase()}</span>
           </div>
-          
+
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h4 className="font-bold text-white">{closer.nome}</h4>
@@ -438,7 +438,7 @@ function CloserCard({ closer, expanded, onToggle, filteredIn }) {
             <div className="mt-1 space-y-1">
               <div className="flex items-center gap-2">
                 <div className="flex-1 h-1 bg-white/10 rounded-full overflow-hidden max-w-[200px]">
-                  <div 
+                  <div
                     className="h-full bg-primary transition-all duration-700"
                     style={{ width: `${(Number(closer.nota_media) / 10 * 100)}%` }}
                   ></div>
@@ -453,9 +453,9 @@ function CloserCard({ closer, expanded, onToggle, filteredIn }) {
           <span className={clsx("px-2 py-1 rounded text-[10px] font-bold text-white", getDecisionColor(closer.decisao))}>
             {String(closer.decisao).replace(/_/g, ' ')}
           </span>
-          <ChevronDown 
-            size={18} 
-            className={clsx("text-white/40 transition-transform duration-300", expanded && "rotate-180")} 
+          <ChevronDown
+            size={18}
+            className={clsx("text-white/40 transition-transform duration-300", expanded && "rotate-180")}
           />
         </div>
       </button>
@@ -517,7 +517,7 @@ function DorCard({ dor, index, maxFrequencia, selectedCloser, closersDores }) {
   const barColor = `rgba(${r}, ${g}, ${b}, 0.8)`;
 
   const steps = parseActionPlan(dor.plano_de_acao_para_tratativa);
-  
+
   const isHighlighted = selectedCloser !== 'Todos' && closersDores?.[selectedCloser]?.dor_identificada === dor.dor_identificada;
 
   const handleCopy = () => {
@@ -550,16 +550,16 @@ function DorCard({ dor, index, maxFrequencia, selectedCloser, closersDores }) {
               <span className="font-bold text-white">{freq}%</span>
             </div>
             <div className="h-2 bg-white/5 rounded-full overflow-hidden border border-white/5">
-              <div 
+              <div
                 className="h-full transition-all duration-700"
                 style={{ width: `${Math.min(100, freq)}%`, backgroundColor: barColor }}
               ></div>
             </div>
           </div>
         </div>
-        <ChevronDown 
-          size={18} 
-          className={clsx("text-white/40 flex-shrink-0 ml-4 transition-transform duration-300", expanded && "rotate-180")} 
+        <ChevronDown
+          size={18}
+          className={clsx("text-white/40 flex-shrink-0 ml-4 transition-transform duration-300", expanded && "rotate-180")}
         />
       </button>
 
@@ -659,16 +659,16 @@ function ObjecaoCard({ objecao, index, maxFrequencia, selectedCloser, closersObj
               <span className="font-bold text-white">{freq}%</span>
             </div>
             <div className="h-2 bg-white/5 rounded-full overflow-hidden border border-white/5">
-              <div 
+              <div
                 className="h-full transition-all duration-700"
                 style={{ width: `${Math.min(100, freq)}%`, backgroundColor: barColor }}
               ></div>
             </div>
           </div>
         </div>
-        <ChevronDown 
-          size={18} 
-          className={clsx("text-white/40 flex-shrink-0 ml-4 transition-transform duration-300", expanded && "rotate-180")} 
+        <ChevronDown
+          size={18}
+          className={clsx("text-white/40 flex-shrink-0 ml-4 transition-transform duration-300", expanded && "rotate-180")}
         />
       </button>
 
@@ -729,7 +729,7 @@ export default function RelatoriosPage() {
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState(null);
   const [selectedReportIndex, setSelectedReportIndex] = useState(null);
-  
+
   // Drag to scroll logic
   const scrollRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -809,18 +809,18 @@ export default function RelatoriosPage() {
     setSending(true);
     setShowSyncModal(true);
     setSyncStatus({ complete: false, error: null });
-    
+
     try {
       const res = await fetch(`/api/sheets?url=` + encodeURIComponent(SHEET_URL));
       const json = await res.json();
-      
+
       if (!json.data || json.data.length === 0) {
         throw new Error("Não foi possível carregar os dados para envio.");
       }
 
       const lastRow = json.data[json.data.length - 1];
       const webhookUrl = "https://n8n.aegmedia.com.br/webhook/d34fb06b-04e0-4c83-a95b-c459d8bc8ed7";
-      
+
       const webhookRes = await fetch(webhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -832,7 +832,7 @@ export default function RelatoriosPage() {
       });
 
       if (!webhookRes.ok) throw new Error("Erro na resposta do Webhook");
-      
+
       setSyncStatus({ complete: true, error: null });
       showToast("Relatório semanal enviado com sucesso!");
     } catch (error) {
@@ -852,7 +852,7 @@ export default function RelatoriosPage() {
     if (reportRows.length === 0) return null;
     const row = selectedReportIndex !== null ? data[selectedReportIndex] : reportRows[0];
     if (!row) return null;
-    
+
     const ranking = parseJSONSafely(row["ranking_closers"] || row["ranking"]) || [];
     const estrategia = parseJSONSafely(row["decisoes_estrategicas"] || row["estrategia"]) || [];
     const dores = parseJSONSafely(row["principais_dores"] || row["Dores"]) || [];
@@ -1062,7 +1062,7 @@ export default function RelatoriosPage() {
 
       <WeeklyPlanModal open={showPlanModal} onClose={() => setShowPlanModal(false)} planoAcao={activeMetrics?.planoAcao48h || activeMetrics?.planoAcaoSemanal || ""} />
       <SyncProgressModal open={showSyncModal} onClose={() => setShowSyncModal(false)} isComplete={syncStatus.complete} error={syncStatus.error} />
-      
+
       {toast && (
         <div className={clsx("fixed bottom-8 right-8 z-[9999] flex items-center gap-3 px-6 py-4 rounded-2xl backdrop-blur-2xl border shadow-2xl animate-in slide-in-from-right-10 duration-500", toast.type === 'error' ? "bg-red-500/20 border-red-500/30 text-white" : "bg-emerald-500/20 border-emerald-500/30 text-white")}>
           <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/10">{toast.type === 'error' ? <AlertTriangle className="text-red-400" size={18} /> : <Check className="text-emerald-400" size={18} />}</div>

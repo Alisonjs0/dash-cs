@@ -7,12 +7,12 @@ import { clsx } from "clsx";
 export default function DashboardContent({ children, loading, lastUpdated, onRefresh, onSheetSettings }) {
   const { setIsMobileMenuOpen } = useDashboardContext();
   return (
-    <div className="flex-1 min-w-0 max-w-full h-screen bg-background/50 relative overflow-hidden flex flex-col">
+    <div className="flex-1 min-w-0 max-w-full h-screen bg-background relative overflow-hidden flex flex-col">
       {/* Top Header / Search Bar */}
-      <header className="flex-shrink-0 z-40 h-20 bg-background/20 backdrop-blur-3xl border-b border-white/5 px-4 md:px-8 flex items-center justify-between">
+      <header className="flex-shrink-0 z-40 h-20 bg-card/80 backdrop-blur-xl border-b border-border px-4 md:px-8 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <button 
-            className="md:hidden p-2 rounded-xl bg-white/5 border border-white/5 text-slate-400 hover:text-white"
+            className="md:hidden p-2 rounded-xl bg-slate-100 border border-border text-slate-500 hover:text-primary"
             onClick={() => setIsMobileMenuOpen(true)}
           >
             <Menu size={20} />
@@ -23,8 +23,8 @@ export default function DashboardContent({ children, loading, lastUpdated, onRef
 
         <div className="flex items-center gap-2 md:gap-4">
           <div className="hidden md:flex flex-col items-end mr-4">
-            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Ultima Atualização</span>
-            <span className="text-xs font-medium text-slate-300">
+            <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-black">Ultima Atualização</span>
+            <span className="text-xs font-black text-foreground uppercase italic tracking-tight">
               {lastUpdated ? lastUpdated.toLocaleTimeString("pt-BR") : "---"}
             </span>
           </div>
@@ -32,7 +32,7 @@ export default function DashboardContent({ children, loading, lastUpdated, onRef
           <button
             onClick={onRefresh}
             disabled={loading}
-            className="p-2.5 rounded-xl bg-white/5 border border-white/5 text-slate-400 hover:text-primary hover:bg-white/10 transition-all relative group"
+            className="p-2.5 rounded-xl bg-slate-100 border border-border text-slate-500 hover:text-primary hover:bg-white transition-all relative group shadow-sm"
             title="Atualizar dados"
           >
             <RefreshCcw size={18} className={loading ? "animate-spin" : "group-hover:scale-110"} />
@@ -40,23 +40,23 @@ export default function DashboardContent({ children, loading, lastUpdated, onRef
 
           <button
             onClick={onSheetSettings}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white/5 border border-white/5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-all text-sm font-medium group"
+            className="flex items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-xl hover:bg-primary/90 transition-all text-xs font-black uppercase tracking-widest group shadow-lg shadow-primary/20"
           >
-            <Database size={16} className="text-primary group-hover:scale-110" />
+            <Database size={16} className="group-hover:scale-110" />
             <span className="hidden sm:inline">Planilha</span>
           </button>
 
-          <div className="w-px h-6 bg-white/10 mx-1" />
+          <div className="w-px h-6 bg-border mx-1" />
 
-          <button className="p-2.5 rounded-xl bg-white/5 border border-white/5 text-slate-400 hover:text-white hover:bg-white/10 transition-all relative">
+          <button className="p-2.5 rounded-xl bg-slate-100 border border-border text-slate-500 hover:text-primary hover:bg-white transition-all relative shadow-sm">
             <Bell size={18} />
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-primary rounded-full shadow-[0_0_8px_rgba(59,130,246,0.8)] border border-background" />
+            <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-white" />
           </button>
         </div>
       </header>
 
       {/* Content Area */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-0 scroll-smooth transition-all duration-500">
+      <div className="flex-1 overflow-y-auto custom-scrollbar p-0 scroll-smooth transition-all duration-500 bg-background">
         <div className="w-full">
           {children}
         </div>

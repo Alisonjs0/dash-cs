@@ -1,15 +1,12 @@
 import "./globals.css";
-import { Bebas_Neue, Space_Grotesk } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { DashboardProvider } from "@/lib/contexts/DashboardContext";
 import AuthGuard from "@/components/AuthGuard";
 
-const display = Bebas_Neue({
-    weight: "400",
+const bodyFont = Plus_Jakarta_Sans({ 
     subsets: ["latin"],
-    variable: "--font-display",
+    weight: ["200", "300", "400", "500", "600", "700", "800"]
 });
-
-const bodyFont = Space_Grotesk({ subsets: ["latin"] });
 
 export const metadata = {
     title: "Dash Closers | Premium Dashboard",
@@ -18,8 +15,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="pt-BR" className="dark">
-            <body className={`${display.variable} ${bodyFont.className} bg-[#020617] antialiased overflow-x-hidden p-0 m-0`}>
+        <html lang="pt-BR">
+            <body className={`${bodyFont.className} bg-background text-foreground antialiased overflow-x-hidden p-0 m-0`}>
                 <DashboardProvider>
                     <AuthGuard>
                         {children}

@@ -25,6 +25,8 @@ export default function Home() {
         setSheetInputValue,
         fetchData,
         closers,
+        activeTab,
+        setActiveTab,
     } = useDashboardContext();
 
     // Local Filter State
@@ -33,6 +35,7 @@ export default function Home() {
     const [meetingFilter, setMeetingFilter] = useState("all");
     const [dateFrom, setDateFrom] = useState("");
     const [dateTo, setDateTo] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
     const [hideUseless, setHideUseless] = useState(true);
 
     // Pagination State
@@ -42,123 +45,33 @@ export default function Home() {
     // Reset pagination on filter change
     useMemo(() => {
         setCurrentPage(1);
-    }, [searchTerm, sdrFilter, meetingFilter, dateFrom, dateTo, hideUseless]);
+    }, [searchTerm, sdrFilter, meetingFilter, dateFrom, dateTo, statusFilter, hideUseless]);
 
     // Memoized Filtered Data
     const filteredData = useMemo(() => {
-        const blacklist = ["NÃO INFORMADO", "NÃO IDENTIFICADO", "NÃO INFORMADA", "DESCONHECIDO", "NI", "NÃO", "N/A", "N.A"];
-        
-        // 1. Filtragem inicial
         const filtered = data.filter((item) => {
             const empresa = (item["Empresa (Cliente)"] || "").toLowerCase();
             const closer = (item["Closer"] || "").toLowerCase();
             const status = (item["Status"] || "").toLowerCase();
-            const closed = isClosed(item["Status"]);
-            const rowDate = parseRowDate(item["Data"]);
-
-            const matchesSearch = empresa.includes(searchTerm.toLowerCase());
+            const header = item._parsedHeader || {};
+            
+            // Search filters
+            const matchesSearch = empresa.includes(searchTerm.toLowerCase()) || (header.cliente || "").toLowerCase().includes(searchTerm.toLowerCase());
             const matchesSdr = sdrFilter === "all" || closer === sdrFilter.toLowerCase();
-            const matchesMeeting =
-                meetingFilter === "all" ||
-                (meetingFilter === "yes" && closed) ||
-                (meetingFilter === "no" && !closed);
+            const matchesStatus = statusFilter === "all" || status.includes(statusFilter.toLowerCase());
+            
+            // Date filters
+            let rowDate = parseRowDate(item["Data"] || header.dataReuniao);
+
             const matchesFrom = !dateFrom || (rowDate !== null && rowDate >= new Date(dateFrom).getTime());
             const matchesTo = !dateTo || (rowDate !== null && rowDate <= new Date(dateTo + "T23:59:59").getTime());
             
-            const isBlacklisted = blacklist.includes(closer.toUpperCase()) || blacklist.includes(empresa.toUpperCase());
-
-            // Critérios de "Useless" (Inútil)
-            if (hideUseless) {
-                // 1. Negociação perdida
-                if (status.includes("perdida")) return false;
-                
-                // 2. Nota inferior a 1 (ou sem todas as notas)
-                const scores = SCORE_KEYS.map(k => parseScore(item[k])).filter(s => !isNaN(s));
-                if (scores.length > 0) {
-                    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-                    if (avg < 1) return false;
-                } else {
-                    // Se não tem nenhuma nota e não foi fechado, consideramos inútil?
-                    // O usuário pediu "nota inferior a 1", se não tem nota, a média é indefinida.
-                    // Vamos filtrar se não tiver nenhuma nota e não estiver fechado.
-                    if (!closed) return false;
-                }
-            }
-
-            return matchesSearch && matchesSdr && matchesMeeting && matchesFrom && matchesTo && !isBlacklisted;
+            return matchesSearch && matchesSdr && matchesStatus && matchesFrom && matchesTo;
         });
 
-        // 2. Ordenar (mais recente primeiro - baseado na ordem do Sheets/ID)
-        const sorted = [...filtered].reverse();
-
-        // 3. Agrupar Duplicatas
-        const grouped = [];
-        const seen = new Map();
-
-        const normalize = (val) => (val || "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "").trim();
-
-        sorted.forEach((row) => {
-            const clientKey = normalize(row["Empresa (Cliente)"]);
-            const closerKey = normalize(row["Closer"]);
-            const rawDate = (row["Data"] || "").toString().trim();
-            let dateKey = normalize(rawDate);
-            const parsed = parseRowDate(rawDate);
-            if (parsed) {
-                const d = new Date(parsed);
-                if (!isNaN(d.getTime())) {
-                    dateKey = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-                }
-            }
-            const key = `${clientKey}|${closerKey}|${dateKey}`;
-
-            if (!seen.has(key)) {
-                const newRow = JSON.parse(JSON.stringify(row));
-                newRow._scores = {};
-                SCORE_KEYS.forEach(k => {
-                    const s = parseScore(row[k]);
-                    newRow._scores[k] = !isNaN(s) ? [s] : [];
-                });
-                seen.set(key, newRow);
-                grouped.push(newRow);
-            } else {
-                const existingRow = seen.get(key);
-                
-                // Merge Score Data
-                SCORE_KEYS.forEach(k => {
-                    const s = parseScore(row[k]);
-                    if (!isNaN(s)) existingRow._scores[k].push(s);
-                });
-
-                // NOVO: Preencher dados faltantes no registro mais recente (existingRow) 
-                Object.keys(row).forEach(field => {
-                    const currentVal = row[field];
-                    const existingVal = existingRow[field];
-
-                    if (!existingVal && currentVal) {
-                        existingRow[field] = currentVal;
-                    }
-                    else if (field.toLowerCase().includes('analise') || field.toLowerCase().includes('observação') || field.toLowerCase().includes('dor') || field.toLowerCase().includes('perfil')) {
-                        if (currentVal && existingVal !== currentVal && !existingVal?.toString().includes(currentVal.toString())) {
-                            existingRow[field] = `${existingVal}\n\n${currentVal}`;
-                        }
-                    }
-                });
-            }
-        });
-
-        // 4. Calcular Médias
-        return grouped.map(row => {
-            const processedRow = { ...row };
-            SCORE_KEYS.forEach(k => {
-                const scores = row._scores[k];
-                if (scores.length > 0) {
-                    processedRow[k] = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
-                }
-            });
-            delete processedRow._scores;
-            return processedRow;
-        });
-    }, [data, searchTerm, sdrFilter, meetingFilter, dateFrom, dateTo]);
+        // Sort by date (desc) if available, otherwise keep sheet order
+        return [...filtered].reverse();
+    }, [data, searchTerm, sdrFilter, dateFrom, dateTo]);
 
     // Paginated Data
     const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
@@ -170,22 +83,23 @@ export default function Home() {
     // Memoized Stats
     const stats = useMemo(() => {
         const total = filteredData.length;
-        const closedCount = filteredData.filter((row) => isClosed(row["Status"])).length;
-        const conversionRate = total > 0 ? Math.round((closedCount / total) * 100) : 0;
+        const criticalCount = filteredData.filter((row) => (row["Status"] || "").includes("Crítico") || (row["Status"] || "").includes("🔴")).length;
+        const excellentCount = filteredData.filter((row) => (row["Status"] || "").includes("Excelente") || (row["Status"] || "").includes("🟢")).length;
+        const conversionRate = total > 0 ? Math.round((excellentCount / total) * 100) : 0;
 
         let scoreSum = 0, scoreCount = 0;
         filteredData.forEach((row) => {
-            SCORE_KEYS.forEach((key) => {
-                const v = parseScore(row[key]);
-                if (!isNaN(v)) {
-                    scoreSum += v;
+            if (row._parsedHeader && row._parsedHeader.pontuacaoGeral) {
+                const score = parseFloat(row._parsedHeader.pontuacaoGeral.split("/")[0]);
+                if (!isNaN(score)) {
+                    scoreSum += score;
                     scoreCount++;
                 }
-            });
+            }
         });
         const avgScore = scoreCount > 0 ? (scoreSum / scoreCount).toFixed(1) : "—";
 
-        return { total, closedCount, conversionRate, avgScore };
+        return { total, closedCount: excellentCount, conversionRate, avgScore };
     }, [filteredData]);
 
     // Memoized Ranking
@@ -223,32 +137,61 @@ export default function Home() {
             >
                 <div className="w-full space-y-8 py-6 md:py-10 px-4 md:pl-8 md:pr-10">
                     <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-10">
-                        <div className="space-y-1">
-                            <h1 className="text-4xl font-black impact-title leading-tight">Performance Geral</h1>
-                            <p className="text-slate-500 font-medium flex items-center gap-2"><TrendingUp size={16} className="text-primary" />Monitoramento em tempo real de conversion closers</p>
+                        <div className="space-y-4">
+                            <div className="space-y-1">
+                                <h1 className="text-4xl font-black text-foreground tracking-tighter uppercase italic leading-tight">Análise de Calls</h1>
+                                <p className="text-muted-foreground font-black text-[11px] uppercase tracking-widest flex items-center gap-2"><TrendingUp size={16} className="text-primary" />Monitoramento de qualidade e performance</p>
+                            </div>
+                            
+                            <div className="flex bg-slate-100 p-1.5 rounded-[1.25rem] border border-border w-fit shadow-sm">
+                                <button 
+                                    onClick={() => setActiveTab("onboard")}
+                                    className={clsx(
+                                        "px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+                                        activeTab === "onboard" ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-slate-400 hover:text-primary"
+                                    )}
+                                >
+                                    Onboard
+                                </button>
+                                <button 
+                                    onClick={() => setActiveTab("diagnostico")}
+                                    className={clsx(
+                                        "px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+                                        activeTab === "diagnostico" ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-slate-400 hover:text-primary"
+                                    )}
+                                >
+                                    Diagnóstico
+                                </button>
+                                <button 
+                                    onClick={() => setActiveTab("all")}
+                                    className={clsx(
+                                        "px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
+                                        activeTab === "all" ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-slate-400 hover:text-primary"
+                                    )}
+                                >
+                                    Ver Tudo
+                                </button>
+                            </div>
                         </div>
-                        <button onClick={() => setRankingModalOpen(true)} className="group flex items-center gap-2 px-6 py-3 bg-primary/10 border border-primary/20 rounded-2xl text-primary font-bold text-sm hover:bg-primary/20 transition-all shadow-[0_0_15px_rgba(59,130,246,0.15)]">
-                            <Trophy size={18} className="group-hover:scale-110 transition-transform" /> Ver Ranking de Closers
-                        </button>
                     </div>
 
                     <DashboardStats stats={stats} />
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                         <div className="lg:col-span-3 space-y-6">
-                            <div className="glass-card p-5 rounded-[2rem] space-y-5">
-                                <div className="flex items-center gap-2 mb-2"><Filter size={18} className="text-primary" /><h3 className="text-sm font-bold text-white uppercase tracking-wider">Filtros Avançados</h3></div>
-                                <div className="space-y-4">
-                                    <div className="space-y-1.5"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Buscar Empresa</label><div className="relative group"><Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-primary transition-colors" /><input type="text" placeholder="Ex: Acme Corp..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full bg-white/5 border border-white/5 rounded-xl py-3 pl-10 pr-4 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-primary/40 focus:bg-white/10 transition-all" /></div></div>
-                                    <div className="space-y-1.5"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Filtrar por Closer</label><select value={sdrFilter} onChange={(e) => setSdrFilter(e.target.value)} className="w-full bg-white/5 border border-white/5 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:ring-1 focus:ring-primary/40 appearance-none cursor-pointer"><option value="all" className="bg-[#0f172a]">Todos os Closers</option>{closers.map(s => (<option key={s} value={s} className="bg-[#0f172a]">{s}</option>))}</select></div>
-                                    <div className="space-y-1.5"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Status da Reunião</label><select value={meetingFilter} onChange={(e) => setMeetingFilter(e.target.value)} className="w-full bg-white/5 border border-white/5 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:ring-1 focus:ring-primary/40 appearance-none cursor-pointer"><option value="all" className="bg-[#0f172a]">Todos os Status</option><option value="yes" className="bg-[#0f172a]">Fechado/Vendido</option><option value="no" className="bg-[#0f172a]">Pendente/Outros</option></select></div>
-                                    <div className="grid grid-cols-2 gap-3"><div className="space-y-1.5"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Data Início</label><input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full bg-white/5 border border-white/5 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:ring-1 focus:ring-primary/40 [color-scheme:dark]" /></div><div className="space-y-1.5"><label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Data Fim</label><input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full bg-white/5 border border-white/5 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:ring-1 focus:ring-primary/40 [color-scheme:dark]" /></div></div>
+                            <div className="bg-card p-8 rounded-[2.5rem] border border-border shadow-sm sticky top-24">
+                                <div className="flex items-center gap-2 mb-6"><Filter size={18} className="text-primary" /><h3 className="text-xs font-black text-foreground uppercase tracking-[0.2em]">Filtros Avançados</h3></div>
+                                <div className="space-y-5">
+                                    <div className="space-y-1.5"><label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Buscar Empresa</label><div className="relative group"><Search size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" /><input type="text" placeholder="Ex: Acme Corp..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full bg-slate-50 border border-border rounded-xl py-3 pl-10 pr-4 text-xs text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary/40 focus:bg-white transition-all shadow-inner" /></div></div>
+                                    <div className="space-y-1.5"><label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Filtrar por CS</label><select value={sdrFilter} onChange={(e) => setSdrFilter(e.target.value)} className="w-full bg-slate-50 border border-border rounded-xl py-3 px-4 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 appearance-none cursor-pointer shadow-inner font-bold"><option value="all">Todos os CSs</option>{closers.map(s => (<option key={s} value={s}>{s}</option>))}</select></div>
+                                    <div className="space-y-1.5"><label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Classificação</label><select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-full bg-slate-50 border border-border rounded-xl py-3 px-4 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 appearance-none cursor-pointer shadow-inner font-bold"><option value="all">Todas as Classificações</option><option value="excelente">🟢 Excelente</option><option value="desenvolvimento">🟡 Desenvolvimento</option><option value="crítico">🔴 Crítico</option></select></div>
+                                    <div className="grid grid-cols-2 gap-3"><div className="space-y-1.5"><label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Data Início</label><input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full bg-slate-50 border border-border rounded-xl py-3 px-4 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 shadow-inner font-bold" /></div><div className="space-y-1.5"><label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-1">Data Fim</label><input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full bg-slate-50 border border-border rounded-xl py-3 px-4 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 shadow-inner font-bold" /></div></div>
                                     
                                     <div className="pt-2">
-                                        <label className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:bg-white/10 transition-all select-none">
+                                        <label className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-border cursor-pointer hover:bg-white transition-all select-none shadow-inner">
                                             <div className="flex flex-col">
-                                                <span className="text-[10px] font-black text-white uppercase tracking-wider">Limpeza Automática</span>
-                                                <span className="text-[8px] text-slate-500 font-bold uppercase mt-0.5">Ocultar calls sem utilidade</span>
+                                                <span className="text-[10px] font-black text-foreground uppercase tracking-widest">Limpeza Automática</span>
+                                                <span className="text-[9px] text-slate-400 font-black uppercase mt-1">Ocultar calls sem utilidade</span>
                                             </div>
                                             <div className="relative">
                                                 <input 
@@ -257,28 +200,32 @@ export default function Home() {
                                                     checked={hideUseless}
                                                     onChange={(e) => setHideUseless(e.target.checked)}
                                                 />
-                                                <div className="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                                                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
                                             </div>
                                         </label>
                                     </div>
                                 </div>
                             </div>
-
                         </div>
 
                         <div className="lg:col-span-9 space-y-6">
-                            <section className="glass-card rounded-[2.5rem] border border-white/5 bg-[#0a0f1d]/40 backdrop-blur-3xl shadow-2xl overflow-hidden relative">
-                                <div className="p-8 border-b border-white/5 bg-white/[0.02] flex items-center justify-between"><h3 className="text-xl font-black text-white uppercase italic tracking-tight">Fluxo de Reuniões</h3><div className="hidden sm:flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest bg-white/5 px-4 py-2 rounded-full border border-white/5"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />Database ativo</div></div>
+                            <section className="bg-card rounded-[3rem] border border-border shadow-2xl overflow-hidden relative">
+                                <div className="p-8 border-b border-border bg-slate-50 flex items-center justify-between">
+                                    <h3 className="text-xl font-black text-foreground uppercase italic tracking-tight">Fluxo de Reuniões</h3>
+                                    <div className="hidden sm:flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest bg-white px-4 py-2 rounded-full border border-border shadow-sm">
+                                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />Database ativo
+                                    </div>
+                                </div>
                                 {totalPages > 1 && (
-                                    <div className="flex items-center justify-between px-4 py-3 bg-white/[0.02] border-y border-white/5 backdrop-blur-md">
-                                        <div className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Página <span className="text-white">{currentPage}</span> de <span className="text-white">{totalPages}</span></div>
+                                    <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-y border-border">
+                                        <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Página <span className="text-foreground">{currentPage}</span> de <span className="text-foreground">{totalPages}</span></div>
                                         <div className="flex items-center gap-2">
-                                            <button onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} disabled={currentPage === 1} className="flex items-center gap-2 px-3 py-1.5 bg-white/5 border border-white/5 rounded-lg text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-white hover:bg-white/10 transition-all disabled:opacity-30 disabled:cursor-not-allowed group"><ChevronLeft size={12} className="group-hover:-translate-x-0.5 transition-transform" />Anterior</button>
-                                            <button onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} disabled={currentPage === totalPages} className="flex items-center gap-2 px-3 py-1.5 bg-white/5 border border-white/5 rounded-lg text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-white hover:bg-white/10 transition-all disabled:opacity-30 disabled:cursor-not-allowed group">Próximo<ChevronRight size={12} className="group-hover:translate-x-0.5 transition-transform" /></button>
+                                            <button onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} disabled={currentPage === 1} className="flex items-center gap-2 px-4 py-2 bg-white border border-border rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-primary hover:shadow-md transition-all disabled:opacity-30 disabled:cursor-not-allowed group"><ChevronLeft size={14} className="group-hover:-translate-x-0.5 transition-transform" />Anterior</button>
+                                            <button onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} disabled={currentPage === totalPages} className="flex items-center gap-2 px-4 py-2 bg-white border border-border rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-primary hover:shadow-md transition-all disabled:opacity-30 disabled:cursor-not-allowed group">Próximo<ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" /></button>
                                         </div>
                                     </div>
                                 )}
-                                <ClientTable data={paginatedData} onOpenModal={openModal} />
+                                <ClientTable data={paginatedData} onOpenModal={openModal} activeTab={activeTab} />
                             </section>
                         </div>
                     </div>

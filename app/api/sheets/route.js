@@ -15,9 +15,16 @@ export async function GET(request) {
         const match = sheetUrl.match(/\/d\/([a-zA-Z0-9-_]+)/);
         if (match && match[1]) {
             const sheetId = match[1];
+            // Get gid from searchParams if provided, otherwise try to extract from URL
+            let gid = searchParams.get('gid');
+            if (!gid) {
+                const gidMatch = sheetUrl.match(/gid=([0-9]+)/);
+                gid = gidMatch ? gidMatch[1] : '0';
+            }
+            
             // Check if it's already an export or pub link to avoid breaking valid ones
             if (!sheetUrl.includes('/pub') && !sheetUrl.includes('/export')) {
-                fetchUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
+                fetchUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
             }
         }
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, Users, BarChart3, Settings, LogOut, ChevronLeft, ChevronRight, Zap, Grid, Flame, FileBarChart, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Zap, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -8,21 +8,15 @@ import { clsx } from "clsx";
 import { useDashboardContext } from "@/lib/contexts/DashboardContext";
 
 const MENU_ITEMS = [
-  { icon: LayoutDashboard, label: "Histórico", id: "overview", href: "/", roles: ["ADMIN"] },
-  { icon: LayoutDashboard, label: "Histórico CS", id: "historico-cs", href: "/historico-cs", roles: ["CS"] },
-  { icon: Grid, label: "Panorama", id: "panorama", href: "/panorama", roles: ["ADMIN"] },
-  { icon: Flame, label: "Dores", id: "dores", href: "/dores", roles: ["ADMIN"] },
-  { icon: Users, label: "Closers", id: "closers", href: "/closers", roles: ["ADMIN"] },
-  { icon: BarChart3, label: "Análise", id: "analytics", href: "/analise", roles: ["ADMIN"] },
-  { icon: FileBarChart, label: "Relatórios", id: "relatorios", href: "/relatorios", roles: ["ADMIN"] },
-  { icon: Settings, label: "Configurações", id: "settings", href: "/configuracoes", roles: ["ADMIN"] },
+  { icon: LayoutDashboard, label: "Análise de Calls", id: "overview", href: "/", roles: ["ADMIN"] },
+  { icon: LayoutDashboard, label: "Análise de Calls", id: "historico-cs", href: "/historico-cs", roles: ["CS"] },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
   const { user, logout, isMobileMenuOpen, setIsMobileMenuOpen } = useDashboardContext();
 
-  const filteredMenuItems = MENU_ITEMS.filter(item => 
+  const filteredMenuItems = MENU_ITEMS.filter(item =>
     !item.roles || (user && item.roles.includes(user.role))
   );
 
@@ -30,79 +24,81 @@ export default function Sidebar() {
     <>
       {/* Mobile Overlay */}
       {isMobileMenuOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
       <aside
         className={clsx(
-          "fixed left-0 top-0 h-screen w-64 transition-transform duration-300 z-50 bg-[#020617] md:bg-card/30 md:backdrop-blur-2xl flex flex-col border-r border-white/5",
+          "fixed left-0 top-0 h-screen w-64 transition-transform duration-300 z-50 bg-card flex flex-col border-r border-border",
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         )}
       >
         {/* Logo Section */}
-        <div className="p-6 flex items-center justify-between gap-3">
+        <div className="p-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-[0_0_20px_rgba(59,130,246,0.5)] animate-float">
-              <Zap size={18} className="text-white fill-current" />
+            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 animate-float">
+              <Zap size={20} className="text-white fill-current" />
             </div>
-            <span className="font-bold text-lg tracking-tight impact-title">Dash Closers</span>
+            <span className="font-black text-xl tracking-tight text-foreground italic uppercase">Wayslanne</span>
           </div>
-          <button 
-            className="md:hidden p-2 text-slate-400 hover:text-white"
+          <button
+            className="md:hidden p-2 text-slate-400 hover:text-foreground"
             onClick={() => setIsMobileMenuOpen(false)}
           >
             <X size={20} />
           </button>
         </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 mt-6 px-3 space-y-2">
-        {filteredMenuItems.map((item) => {
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={clsx(
-                "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group relative",
-                isActive 
-                  ? "bg-primary/10 text-primary shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]" 
-                  : "text-slate-400 hover:bg-white/5 hover:text-slate-200"
-              )}
-            >
-              <item.icon size={20} className={clsx(isActive ? "text-primary" : "group-hover:text-slate-200")} />
-              <span className="font-medium text-sm">{item.label}</span>
-              {isActive && (
-                  <div className="absolute right-0 top-1/4 bottom-1/4 w-1 bg-primary rounded-l-full shadow-[0_0_10px_rgba(59,130,246,0.8)]" />
-              )}
-            </Link>
-          );
-        })}
-      </nav>
+        {/* Navigation */}
+        <nav className="flex-1 mt-4 px-4 space-y-1.5">
+          {filteredMenuItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={clsx(
+                  "w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl transition-all duration-200 group relative",
+                  isActive
+                    ? "bg-primary text-white shadow-lg shadow-primary/20"
+                    : "text-muted-foreground hover:bg-accent hover:text-primary"
+                )}
+              >
+                <item.icon size={20} className={clsx(isActive ? "text-white" : "group-hover:text-primary")} />
+                <span className="font-bold text-sm tracking-tight">{item.label}</span>
+                {isActive && (
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-white rounded-full" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
 
-      {/* Footer / User Section */}
-      <div className="p-4 border-t border-white/5">
-        {user && (
-            <div className="px-4 py-3 bg-white/5 rounded-2xl flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-cyan-400 flex items-center justify-center text-[10px] font-bold text-white uppercase">
-                    {user.avatar}
-                </div>
-                <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-200 truncate">{user.name}</p>
-                    <p className="text-[10px] text-slate-500 truncate">{user.role}</p>
-                </div>
-                <LogOut 
-                  size={14} 
-                  className="text-slate-500 hover:text-red-400 cursor-pointer transition-colors" 
-                  onClick={logout}
-                />
+        {/* Footer / User Section */}
+        <div className="p-6 border-t border-border">
+          {user && (
+            <div className="px-4 py-3 bg-background rounded-2xl flex items-center gap-3 border border-border">
+              <div className="w-9 h-9 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-xs font-black text-primary uppercase">
+                {user.role === "ADMIN" ? "W" : user.avatar}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-black text-foreground uppercase tracking-tight truncate">
+                  {user.role === "ADMIN" ? "Wayslanne" : user.name}
+                </p>
+                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider truncate">{user.role}</p>
+              </div>
+              <LogOut
+                size={16}
+                className="text-slate-400 hover:text-rose-500 cursor-pointer transition-colors"
+                onClick={logout}
+              />
             </div>
-        )}
-      </div>
-    </aside>
+          )}
+        </div>
+      </aside>
     </>
   );
 }
