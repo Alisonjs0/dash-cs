@@ -1,6 +1,8 @@
 import Papa from 'papaparse';
 import { NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const sheetUrl = searchParams.get('url');
@@ -31,7 +33,7 @@ export async function GET(request) {
 
     try {
         console.log("Fetching sheet from URL:", fetchUrl);
-        const response = await fetch(fetchUrl);
+        const response = await fetch(fetchUrl, { cache: 'no-store' });
 
         if (!response.ok) {
             throw new Error(`Failed to fetch sheet: ${response.status} ${response.statusText}`);

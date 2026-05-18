@@ -5,7 +5,7 @@ import { useDashboardContext } from "@/lib/contexts/DashboardContext";
 import { clsx } from "clsx";
 
 export default function DashboardContent({ children, loading, lastUpdated, onRefresh, onSheetSettings }) {
-  const { setIsMobileMenuOpen } = useDashboardContext();
+  const { setIsMobileMenuOpen, toggleSidebar, isSidebarCollapsed } = useDashboardContext();
   return (
     <div className="flex-1 min-w-0 max-w-full h-screen bg-background relative overflow-hidden flex flex-col">
       {/* Top Header / Search Bar */}
@@ -14,6 +14,14 @@ export default function DashboardContent({ children, loading, lastUpdated, onRef
           <button 
             className="md:hidden p-2 rounded-xl bg-slate-100 border border-border text-slate-500 hover:text-primary"
             onClick={() => setIsMobileMenuOpen(true)}
+          >
+            <Menu size={20} />
+          </button>
+          
+          <button 
+            className="hidden md:block p-2 rounded-xl bg-slate-100 border border-border text-slate-500 hover:text-primary transition-all"
+            onClick={toggleSidebar}
+            title={isSidebarCollapsed ? "Expandir menu" : "Recolher menu"}
           >
             <Menu size={20} />
           </button>
